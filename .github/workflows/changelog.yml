@@ -1,0 +1,31 @@
+name: Atualizar Horário no README
+
+on:
+  # Permite que você rode a Action manualmente na aba "Actions" do GitHub
+  workflow_dispatch:
+  # Roda a cada hora
+  schedule:
+    - cron: '0 * * * *'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Baixa o código do seu repositório para a máquina virtual da Action
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Atualiza o README.md usando um script
+      - name: Update README with current time
+        run: |
+          # Pega o conteúdo do template e substitui o marcador pela hora atual de Brasília
+          sed -i "s/{{HORA_ATUAL}}/$(TZ='America/Sao_Paulo' date '+%d\/%m\/%Y - %H:%M:%S')/g" README.template.md
+          # Copia o conteúdo atualizado para o README principal
+          cat README.template.md > README.md
+
+      # 3. Faz o commit e envia as alterações de volta para o repositório
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || (git add README.md && git commit -m "ci: Atualiza a hora no README" && git push)
